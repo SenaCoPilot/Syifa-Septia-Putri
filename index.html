@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biografi Syifa Septia Putri</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'elegant': ['"Playfair Display"', 'serif'],
+                        'cute': ['"Quicksand"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom CSS -->
+    <style>
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(3deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+        @keyframes blob {
+            0% { transform: translate(0px, 0px) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+            100% { transform: translate(0px, 0px) scale(1); }
+        }
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Utility Animations */
+        .animate-float { animation: float 5s ease-in-out infinite; }
+        .animate-float-delayed { animation: float 6s ease-in-out infinite; animation-delay: 2s; }
+        .animate-blob { animation: blob 7s infinite; }
+        .animation-delay-2000 { animation-delay: 2s; }
+        .animation-delay-4000 { animation-delay: 4s; }
+
+        /* --- HEAVY GLASSMORPHISM STYLES --- */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 8px 32px 0 rgba(236, 72, 153, 0.15);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 24px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .glass-button {
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        /* Hover efek pada galeri */
+        .image-container:hover .image-overlay { opacity: 1; }
+        .image-container:hover .delete-btn { opacity: 1; transform: scale(1); }
+        .delete-btn { opacity: 0; transform: scale(0.8); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        /* Toast hidden state */
+        .toast-hidden {
+            transform: translate(-50%, -2.5rem);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .toast-visible {
+            transform: translate(-50%, 0);
+            opacity: 1;
+        }
+
+        /* Styling Modal Hapus */
+        .modal-hidden { opacity: 0; pointer-events: none; transform: scale(0.95); }
+        .modal-visible { opacity: 1; pointer-events: auto; transform: scale(1); }
+    </style>
+</head>
+<body class="min-h-screen bg-pink-50 font-cute text-pink-900 relative overflow-x-hidden selection:bg-pink-300 selection:text-white">
+
+    <!-- Latar Belakang Warna-Warni untuk Efek Glassmorphism -->
+    <div class="fixed inset-0 w-full h-full -z-10 overflow-hidden pointer-events-none">
+        <div class="absolute top-0 left-1/4 w-72 h-72 bg-pink-300 rounded-full mix-blend-multiply filter blur-3xl opacity-50 animate-blob"></div>
+        <div class="absolute top-0 right-1/4 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-3xl opacity-50 animate-blob animation-delay-2000"></div>
+        <div class="absolute -bottom-8 left-1/3 w-72 h-72 bg-rose-300 rounded-full mix-blend-multiply filter blur-3xl opacity-50 animate-blob animation-delay-4000"></div>
+        <div class="absolute top-1/2 left-1/2 w-96 h-96 bg-fuchsia-200 rounded-full mix-blend-multiply filter blur-3xl opacity-40 animate-blob"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-24 md:top-5 left-1/2 z-50 transition-all duration-500 ease-out toast-hidden">
+        <div class="glass-panel px-6 py-3 rounded-full text-pink-800 font-bold flex items-center gap-3">
+            <span id="toast-icon"></span>
+            <span id="toast-message"></span>
+        </div>
+    </div>
+
+    <!-- Custom Modal Konfirmasi Hapus -->
+    <div id="deleteModalOverlay" class="fixed inset-0 bg-pink-900/20 backdrop-blur-sm z-[100] transition-opacity duration-300 opacity-0 pointer-events-none flex items-center justify-center p-4">
+        <div id="deleteModal" class="glass-panel w-full max-w-sm p-6 rounded-3xl transition-all duration-300 modal-hidden shadow-2xl">
+            <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-white shadow-sm">
+                <i data-lucide="trash-2" class="w-8 h-8 text-red-500"></i>
+            </div>
+            <h3 class="font-elegant text-2xl font-bold text-center text-pink-900 mb-2">Hapus Foto?</h3>
+            <p class="text-center text-pink-700 mb-6 font-medium">Memori manis ini akan dihapus dari galeri selamanya.</p>
+            <div class="flex gap-3">
+                <button onclick="closeDeleteModal()" class="flex-1 glass-button py-3 rounded-xl font-bold text-pink-700 hover:bg-white/60 transition-colors">Batal</button>
+                <button onclick="confirmDelete()" class="flex-1 bg-gradient-to-r from-red-400 to-rose-500 hover:from-red-500 hover:to-rose-600 text-white py-3 rounded-xl font-bold shadow-lg shadow-red-200 transition-all transform hover:scale-105">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Decorations -->
+    <div class="absolute top-32 left-10 text-white drop-shadow-md opacity-80 animate-float">
+        <i data-lucide="sparkles" class="w-10 h-10"></i>
+    </div>
+    <div class="absolute top-60 right-16 text-rose-300 opacity-70 animate-float-delayed">
+        <i data-lucide="star" class="w-8 h-8"></i>
+    </div>
+    <div class="absolute bottom-40 left-20 text-pink-400 opacity-70 animate-float">
+        <i data-lucide="heart" class="w-7 h-7"></i>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="fixed w-full z-40 top-0 transition-all duration-300 glass-panel border-x-0 border-t-0">
+        <div class="max-w-5xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="font-elegant text-2xl font-bold text-pink-700 tracking-wide flex items-center gap-2 drop-shadow-sm">
+                <i data-lucide="heart" class="w-5 h-5 text-pink-500" style="fill: currentColor;"></i> Syifa
+            </div>
+            <div class="flex gap-4 md:gap-8 font-bold text-pink-800">
+                <a href="#beranda" class="hover:text-pink-500 transition-colors bg-white/30 px-3 py-1 rounded-full md:bg-transparent md:px-0">Beranda</a>
+                <a href="#tentang" class="hover:text-pink-500 transition-colors bg-white/30 px-3 py-1 rounded-full md:bg-transparent md:px-0">Tentang</a>
+                <a href="#galeri" class="hover:text-pink-500 transition-colors bg-white/30 px-3 py-1 rounded-full md:bg-transparent md:px-0">Galeri</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="beranda" class="min-h-screen flex flex-col justify-center items-center relative pt-20 px-4">
+        <div class="text-center z-10 max-w-3xl glass-panel p-8 md:p-16 rounded-[3rem] shadow-2xl relative">
+            <!-- Pin decoration -->
+            <div class="absolute -top-4 -right-4 w-12 h-12 glass-panel rounded-full flex items-center justify-center animate-bounce shadow-sm">
+                <i data-lucide="sparkle" class="w-6 h-6 text-pink-500"></i>
+            </div>
+
+            <div class="mb-8 relative inline-block animate-float">
+                <div class="w-40 h-40 md:w-52 md:h-52 rounded-full overflow-hidden border-4 border-white/80 shadow-2xl mx-auto ring-4 ring-pink-200/50">
+                    <img 
+                        src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400&auto=format&fit=crop" 
+                        alt="Syifa Septia Putri" 
+                        class="w-full h-full object-cover"
+                    />
+                </div>
+            </div>
+            
+            <h2 class="font-cute text-pink-600 font-extrabold tracking-[0.2em] uppercase text-sm mb-3">Selamat Datang di Dunia</h2>
+            <h1 class="font-elegant text-5xl md:text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-600 to-rose-500 mb-6 drop-shadow-sm">
+                Syifa Septia Putri
+            </h1>
+            <p class="text-lg md:text-xl text-pink-800 max-w-2xl mx-auto leading-relaxed font-semibold">
+                Seorang jiwa yang menyukai keindahan, seni, dan menciptakan momen manis di setiap langkahnya.
+            </p>
+            
+            <div class="mt-10">
+                <a href="#tentang" class="inline-flex items-center justify-center p-4 rounded-full glass-button text-pink-600 shadow-lg hover:bg-white/80 transition-all hover:-translate-y-1 group">
+                    <i data-lucide="chevron-down" class="w-6 h-6 group-hover:animate-bounce"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="tentang" class="py-24 px-6 relative z-10">
+        <div class="max-w-5xl mx-auto glass-panel rounded-[2.5rem] p-8 md:p-14 shadow-2xl">
+            <div class="flex flex-col md:flex-row gap-12 items-center">
+                <div class="w-full md:w-1/2">
+                    <div class="glass-card p-3 rounded-[2rem] shadow-xl group">
+                        <div class="relative rounded-[1.5rem] overflow-hidden">
+                            <img 
+                                src="https://images.unsplash.com/photo-1522748906645-95d8adfd52c7?q=80&w=600&auto=format&fit=crop" 
+                                alt="Tentang Syifa" 
+                                class="w-full h-auto object-cover transform transition-transform duration-700 group-hover:scale-105"
+                            />
+                            <div class="absolute inset-0 bg-pink-500/10 group-hover:bg-transparent transition-colors duration-500"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="w-full md:w-1/2 space-y-6">
+                    <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full glass-button text-pink-700 font-bold text-sm shadow-sm">
+                        <i data-lucide="heart" class="w-4 h-4 text-pink-500" style="fill: currentColor;"></i> Biografi Singkat
+                    </div>
+                    <h2 class="font-elegant text-4xl text-pink-900 font-bold drop-shadow-sm">Mengenal Lebih Dekat</h2>
+                    <p class="text-pink-800 leading-relaxed text-lg text-justify font-medium">
+                        Hai! Aku <strong>Syifa Septia Putri</strong>. Aku percaya bahwa kehidupan adalah sebuah kanvas kosong, dan kitalah yang memberikannya warna-warni yang indah. Aku sangat menyukai hal-hal yang berbau estetika, alam, dan warna pink!
+                    </p>
+                    <p class="text-pink-800 leading-relaxed text-lg text-justify font-medium">
+                        Melalui website kecil ini, aku ingin membagikan sedikit dari duniaku—momen-momen yang kuabadikan, hal-hal yang kusukai, dan kenangan manis yang tak ingin kulupakan.
+                    </p>
+                    
+                    <div class="pt-4 flex gap-4">
+                        <div class="text-center p-5 glass-card rounded-2xl flex-1 hover:-translate-y-1 transition-transform">
+                            <i data-lucide="star" class="w-8 h-8 text-yellow-500 mx-auto mb-2" style="fill: currentColor;"></i>
+                            <div class="font-bold text-pink-900 text-lg">Mimpi</div>
+                            <div class="text-sm text-pink-700 font-semibold">Selalu Bercahaya</div>
+                        </div>
+                        <div class="text-center p-5 glass-card rounded-2xl flex-1 hover:-translate-y-1 transition-transform">
+                            <i data-lucide="heart" class="w-8 h-8 text-rose-500 mx-auto mb-2" style="fill: currentColor;"></i>
+                            <div class="font-bold text-pink-900 text-lg">Karya</div>
+                            <div class="text-sm text-pink-700 font-semibold">Dibuat dgn Cinta</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="galeri" class="py-24 px-6 relative z-10">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16 space-y-4 glass-panel p-10 rounded-[2.5rem] max-w-3xl mx-auto shadow-xl">
+                <h2 class="font-elegant text-4xl md:text-5xl font-bold text-pink-900 drop-shadow-sm">Koleksi Memori</h2>
+                <p class="text-pink-800 font-medium text-lg">
+                    Kumpulan momen dan keindahan yang diabadikan. Anda juga dapat ikut menambahkan kenangan ke dalam galeri ini.
+                </p>
+                
+                <!-- Upload Button -->
+                <div class="flex justify-center mt-8">
+                    <input type="file" id="fileInput" accept="image/*" class="hidden" />
+                    <button 
+                        id="uploadBtn"
+                        class="group relative flex items-center gap-3 px-8 py-4 rounded-full font-bold text-white shadow-xl transition-all duration-300 bg-gradient-to-r from-pink-400 to-rose-400 hover:from-pink-500 hover:to-rose-500 hover:scale-105 hover:shadow-pink-400/40 ring-4 ring-white/50"
+                    >
+                        <span id="btnIconContainer">
+                            <i data-lucide="upload-cloud" class="w-6 h-6 group-hover:-translate-y-1 transition-transform"></i>
+                        </span>
+                        <span id="btnText" class="tracking-wide">Tambah Foto Baru</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden text-center py-20 glass-panel rounded-[2.5rem] border-2 border-dashed border-white">
+                <div class="w-24 h-24 glass-card rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i data-lucide="image" class="w-12 h-12 text-pink-400"></i>
+                </div>
+                <p class="text-pink-700 font-bold text-xl">Galeri masih kosong!</p>
+                <p class="text-pink-600 font-medium mt-2">Jadilah yang pertama mengunggah kenangan indah di sini.</p>
+            </div>
+
+            <!-- Grid Galeri -->
+            <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Gambar akan dirender ke sini oleh JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="glass-panel border-b-0 border-x-0 mt-10 pt-16 pb-10 text-center rounded-t-[3rem]">
+        <div class="flex justify-center items-center gap-2 mb-4">
+            <i data-lucide="sparkles" class="w-5 h-5 text-pink-500"></i>
+            <h3 class="font-elegant text-2xl font-bold text-pink-900">Syifa Septia Putri</h3>
+            <i data-lucide="sparkles" class="w-5 h-5 text-pink-500"></i>
+        </div>
+        <p class="text-pink-700 font-bold mb-6">"Find beauty in the little things."</p>
+        <div class="w-20 h-1 bg-gradient-to-r from-pink-300 to-rose-300 mx-auto rounded-full mb-6"></div>
+        <p class="text-pink-600 font-semibold text-sm">
+            Dibuat dengan <i data-lucide="heart" class="w-4 h-4 inline-block text-rose-500 animate-pulse" style="fill: currentColor;"></i> untuk Syifa.
+            <br/>© <span id="year"></span> All rights reserved.
+        </p>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // Inisialisasi Ikon
+        lucide.createIcons();
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Data Galeri (Struktur diperbarui untuk mendukung URL dan Tanggal)
+        let images = [
+            { 
+                url: "https://images.unsplash.com/photo-1518621736915-f3b1c41bfd00?q=80&w=600&auto=format&fit=crop", 
+                date: "11/07/26" 
+            },
+            { 
+                url: "https://images.unsplash.com/photo-1490750967868-88aa4486c946?q=80&w=600&auto=format&fit=crop", 
+                date: "09/07/26" 
+            },
+            { 
+                url: "https://images.unsplash.com/photo-1504198458649-3128b932f49e?q=80&w=600&auto=format&fit=crop", 
+                date: "05/07/26" 
+            }
+        ];
+
+        // Referensi Elemen DOM
+        const galleryGrid = document.getElementById('galleryGrid');
+        const emptyState = document.getElementById('emptyState');
+        const fileInput = document.getElementById('fileInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const btnText = document.getElementById('btnText');
+        const btnIconContainer = document.getElementById('btnIconContainer');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toast-message');
+        const toastIcon = document.getElementById('toast-icon');
+        
+        // Modal Hapus
+        const deleteModalOverlay = document.getElementById('deleteModalOverlay');
+        const deleteModal = document.getElementById('deleteModal');
+        let imageToDeleteIndex = null;
+
+        let toastTimer;
+
+        // Fungsi Format Tanggal (DD/MM/YY)
+        function getFormattedDate() {
+            const today = new Date();
+            const dd = String(today.getDate()).padStart(2, '0');
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const yy = String(today.getFullYear()).slice(-2);
+            return `${dd}/${mm}/${yy}`;
+        }
+
+        // Fungsi Render Galeri
+        function renderGallery() {
+            if (images.length === 0) {
+                galleryGrid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            galleryGrid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+            galleryGrid.innerHTML = '';
+
+            images.forEach((item, index) => {
+                const delay = index * 0.1;
+                const cardHtml = `
+                    <div class="glass-card p-3 rounded-[2rem] shadow-lg image-container relative" style="animation: fade-in 0.6s ease-out ${delay}s backwards">
+                        
+                        <!-- Badge Tanggal -->
+                        <div class="absolute top-6 left-6 z-20 glass-button px-3 py-1 rounded-full shadow-md text-xs font-bold text-pink-800 tracking-wide border border-white/60">
+                            ${item.date}
+                        </div>
+
+                        <!-- Tombol Hapus -->
+                        <button onclick="openDeleteModal(${index})" class="delete-btn absolute top-6 right-6 z-20 bg-white/90 hover:bg-red-50 hover:text-red-500 text-pink-400 p-2.5 rounded-full shadow-lg border border-white transition-all">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+
+                        <div class="relative rounded-[1.5rem] overflow-hidden aspect-[4/5] bg-pink-100/50">
+                            <img src="${item.url}" alt="Galeri ${index}" class="w-full h-full object-cover transition-transform duration-700 hover:scale-110" loading="lazy" />
+                            
+                            <div class="image-overlay absolute inset-0 bg-gradient-to-t from-pink-900/60 via-pink-900/10 to-transparent opacity-0 transition-opacity duration-300 flex flex-col justify-end p-6 pointer-events-none">
+                                <i data-lucide="heart" class="w-6 h-6 text-white mb-2 transform translate-y-4 transition-transform duration-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                galleryGrid.insertAdjacentHTML('beforeend', cardHtml);
+            });
+            lucide.createIcons();
+        }
+
+        // --- Logika Hapus (Modal Kustom) ---
+        window.openDeleteModal = function(index) {
+            imageToDeleteIndex = index;
+            deleteModalOverlay.classList.remove('opacity-0', 'pointer-events-none');
+            deleteModal.classList.remove('modal-hidden');
+            deleteModal.classList.add('modal-visible');
+        }
+
+        window.closeDeleteModal = function() {
+            imageToDeleteIndex = null;
+            deleteModalOverlay.classList.add('opacity-0', 'pointer-events-none');
+            deleteModal.classList.add('modal-hidden');
+            deleteModal.classList.remove('modal-visible');
+        }
+
+        window.confirmDelete = function() {
+            if (imageToDeleteIndex !== null) {
+                images.splice(imageToDeleteIndex, 1);
+                renderGallery();
+                closeDeleteModal();
+                showToast("Foto berhasil dihapus dari galeri 🗑️", false, "bg-white");
+            }
+        }
+
+        // Tampilkan Toast
+        function showToast(message, isUploading) {
+            toastMessage.textContent = message;
+            
+            if (isUploading) {
+                toastIcon.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 text-pink-600 animate-spin"></i>`;
+            } else {
+                toastIcon.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5 text-green-500"></i>`;
+            }
+            lucide.createIcons();
+
+            toast.classList.remove('toast-hidden');
+            toast.classList.add('toast-visible');
+
+            clearTimeout(toastTimer);
+            if (!isUploading) {
+                toastTimer = setTimeout(() => {
+                    toast.classList.remove('toast-visible');
+                    toast.classList.add('toast-hidden');
+                }, 3500);
+            }
+        }
+
+        // Upload ke Cloudinary
+        uploadBtn.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', async (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // UI Loading State
+            uploadBtn.disabled = true;
+            uploadBtn.classList.add('opacity-70', 'cursor-not-allowed', 'scale-95');
+            btnText.textContent = "Mengunggah...";
+            btnIconContainer.innerHTML = `<i data-lucide="loader-2" class="w-6 h-6 animate-spin"></i>`;
+            lucide.createIcons();
+            
+            showToast("Sedang menerbangkan foto ke awan... ☁️✨", true);
+
+            const formData = new FormData();
+            formData.append("file", file);
+            formData.append("upload_preset", "galeri_saya"); // Preset Cloudinary Anda
+
+            try {
+                const response = await fetch("https://api.cloudinary.com/v1_1/sec03zqs/image/upload", {
+                    method: "POST",
+                    body: formData,
+                });
+
+                const data = await response.json();
+
+                if (data.secure_url) {
+                    // Tambahkan foto dan tanggal hari ini ke array
+                    images.unshift({
+                        url: data.secure_url,
+                        date: getFormattedDate()
+                    }); 
+                    renderGallery();
+                    showToast("Yeay! Foto berhasil ditambahkan! 🌸", false);
+                } else {
+                    throw new Error(data.error?.message || "Gagal mengunggah");
+                }
+            } catch (error) {
+                console.error("Upload error:", error);
+                toastMessage.textContent = "Oops! Terjadi kesalahan saat mengunggah. 🥀";
+                toastIcon.innerHTML = `<i data-lucide="x-circle" class="w-5 h-5 text-red-500"></i>`;
+                lucide.createIcons();
+                
+                toastTimer = setTimeout(() => {
+                    toast.classList.remove('toast-visible');
+                    toast.classList.add('toast-hidden');
+                }, 3500);
+            } finally {
+                // Reset UI Tombol
+                fileInput.value = "";
+                uploadBtn.disabled = false;
+                uploadBtn.classList.remove('opacity-70', 'cursor-not-allowed', 'scale-95');
+                btnText.textContent = "Tambah Foto Baru";
+                btnIconContainer.innerHTML = `<i data-lucide="upload-cloud" class="w-6 h-6 group-hover:-translate-y-1 transition-transform"></i>`;
+                lucide.createIcons();
+            }
+        });
+
+        // Initial render
+        renderGallery();
+    </script>
+</body>
+</html>
